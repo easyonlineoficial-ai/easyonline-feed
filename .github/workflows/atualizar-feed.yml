@@ -1,0 +1,32 @@
+name: Atualizar Feed ChatGPT
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # Roda todo dia às 09h00 (horário de Brasília)
+  workflow_dispatch:     # Permite rodar manualmente quando quiser
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Gerar chatgpt.csv
+        run: python converter.py
+
+      - name: Salvar chatgpt.csv atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chatgpt.csv
+          git diff --staged --quiet || git commit -m "Atualiza chatgpt.csv automaticamente"
+          git push
